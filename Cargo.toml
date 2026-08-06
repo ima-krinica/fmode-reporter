@@ -1,0 +1,9 @@
+[package]
+name = "fmode-reporter"
+version = "0.1.0"
+edition = "2021"
+authors = ["ima-krinica"]
+description = "Report and normalize file permission bits from the command line."
+license = "MIT"
+
+[dependencies]
