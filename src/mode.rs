@@ -153,3 +153,49 @@ impl Mode {
         out
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parses_plain_octal() {
+        assert_eq!(Mode::parse_octal("755").unwrap().bits(), 0o755);
+    }
+
+    #[test]
+    fn parses_prefixed_octal() {
+        assert_eq!(Mode::parse_octal("0755").unwrap().bits(), 0o755);
+        assert_eq!(Mode::parse_octal("0o644").unwrap().bits(), 0o644);
+    }
+
+    #[test]
+    fn rejects_digit_outside_octal() {
+        assert!(Mode::parse_octal("0899").is_err());
+    }
+
+    #[test]
+    fn applies_symbolic_add() {
+        assert_eq!(Mode::parse_symbolic("a+r").unwrap().bits(), 0o444);
+    }
+
+    #[test]
+    fn symbolic_equals_resets_field() {
+        assert_eq!(Mode::parse_symbolic("u=rwx,g=rx,o=").unwrap().bits(), 0o750);
+    }
+
+    #[test]
+    fn rejects_empty_clause() {
+        assert!(Mode::parse_symbolic("u+r,").is_err());
+    }
+
+    #[test]
+    fn renders_symbolic() {
+        assert_eq!(Mode::new(0o754).to_symbolic(), "rwxr-xr--");
+    }
+
+    #[test]
+    fn masks_high_bits() {
+        assert_eq!(Mode::new(0o4755).bits(), 0o755);
+    }
+}
